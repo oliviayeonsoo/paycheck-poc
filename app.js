@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220h';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220h';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220i';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220i';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -104,7 +104,7 @@ function home() {
         </span>
         <span class="promo-flags">${LANGS.filter(l => l !== 'ko').map(flag).join('')}</span>
       </button>
-      <button class="card new feature" data-go="${next}">
+      <button class="card new feature${state.registered ? '' : ' cue'}" data-go="${next}">
         ${badgeNew}
         <span class="won-tile">₩</span>
         <span class="feature-text">
