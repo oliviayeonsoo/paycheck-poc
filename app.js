@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220f';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220f';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220g';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220g';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -97,7 +97,13 @@ function home() {
   <section class="screen">
     <header class="nav home-nav"><h1>홈</h1><button class="pill switch" data-sheet="switch" aria-haspopup="dialog">사장님${icon.chev}</button></header>
     <main class="content">
-      <div class="banner">이벤트 배너</div>
+      <button class="banner promo" data-go="${next}">
+        <span class="promo-text">
+          <small>새로 나온 페이체크</small>
+          <b>급여 보내면<br>직원 모국어로 명세서가 가요</b>
+        </span>
+        <span class="promo-flags">${LANGS.filter(l => l !== 'ko').map(flag).join('')}</span>
+      </button>
       <button class="card new feature" data-go="${next}">
         ${badgeNew}
         <span class="won-tile">₩</span>
