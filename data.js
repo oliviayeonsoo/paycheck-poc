@@ -15,9 +15,9 @@ export const LOAN_FILL = 1200000;
 export const INSURANCE_DUE = '10월 10일';
 
 export const BANKS = [
-  // logo: assets/banks/ 안의 동그란 로고 파일. 비어 있으면 첫 글자를 넣은 동그라미로 대신한다
-  { id: 'kbank', name: '케이뱅크', short: 'K', logo: '' },
-  { id: 'kakaobank', name: '카카오뱅크', short: 'k', logo: '' },
+  // logo: assets/banks/ 안의 앱 아이콘 파일. 비어 있으면 첫 글자를 넣은 아이콘 모양으로 대신한다
+  { id: 'kbank', name: '케이뱅크', short: 'K', logo: 'kbank.png' },
+  { id: 'kakaobank', name: '카카오뱅크', short: 'k', logo: 'kakaobank.png' },
 ];
 
 // lodging: 이번 달 숙식비 공제 입력값, lodgingPrev: 지난달 공제액, lodgingConsent: 서면 동의 금액

@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220t';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220t';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220v';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220v';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -344,7 +344,7 @@ function chat() {
     <main class="content">
       <div class="date-chip">${PAYDAY.year}년 ${PAYDAY.month}월 ${PAYDAY.day}일 ${PAYDAY.weekday}</div>
       <div class="msg">
-        <span class="avatar">${esc(bank().short)}</span>
+        ${bank().logo ? `<img class="avatar" src="${new URL(`./assets/banks/${bank().logo}`, import.meta.url).href}" alt="">` : `<span class="avatar">${esc(bank().short)}</span>`}
         <div class="msg-body">
           <small class="sender">${esc(bank().name)}</small>
           <div class="msg-row">
@@ -1092,11 +1092,12 @@ function renderProof() {
     <p>이 문서는 은행이 실제 이체로 확인한 급여 지급 기록을 모은 것이에요. 공모전 PoC 데모가 만든 예시 문서예요.</p>`;
 }
 
+function ownerStore() {
+  try { return JSON.parse(localStorage.getItem('paycheck-owner-v1') || 'null'); } catch (e) { return null; }
+}
 function ownerSent() {
-  try {
-    const o = JSON.parse(localStorage.getItem('paycheck-owner-v1') || 'null');
-    return o && o.sent && Array.isArray(o.employees) ? o : null;
-  } catch (e) { return null; }
+  const o = ownerStore();
+  return o && o.sent && Array.isArray(o.employees) ? o : null;
 }
 
 // 직원 화면은 급여가 이미 나간 9월 25일 상태에서 시작한다. ?lang=pt 처럼 언어를 붙이면 언어 고르기를 건너뛴다
@@ -1106,8 +1107,9 @@ function openWorkerDemo() {
   state.empView = 'a';
   state.infoKey = 'lodging';
   // 같은 휴대폰의 사장님 페이지에서 급여를 보냈으면, 그때 공제 금액과 보낸 시각을 그대로 이어받아 금액과 시각이 맞게 한다
+  const picked = ownerStore();
+  if (picked && picked.bankPicked) { state.bank = picked.bank; state.bankPicked = true; }
   const owner = ownerSent();
-  if (owner && owner.bankPicked) { state.bank = owner.bank; state.bankPicked = true; }
   if (owner) {
     state.employees = EMPLOYEES.map(e => ({ ...e, ...(owner.employees.find(o => o.id === e.id) || {}) }));
     state.sent = { ...owner.sent, from: 'owner' };
@@ -1143,7 +1145,7 @@ if (params.has('reset')) {
   history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
 }
 
-// 처음 열면 화면을 어둡게 덮고 어느 은행 앱에 들어간 모습으로 볼지 고르게 한다. 고른 은행은 저장되고, ?reset 하면 다시 물어본다
+// 처음 열면 화면을 어둡게 덮고 은행 앱 아이콘 둘 중 어느 앱에 들어간 모습으로 볼지 고르게 한다. 고른 은행은 저장되고, ?reset 하면 다시 물어본다
 const bankLogo = b => b.logo
   ? `<img class="bank-logo" src="${new URL(`./assets/banks/${b.logo}`, import.meta.url).href}" alt="">`
   : `<span class="bank-logo ${b.id}" aria-hidden="true">${esc(b.short)}</span>`;
