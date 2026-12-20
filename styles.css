@@ -71,6 +71,8 @@ svg { display: block; }
 .home-nav { padding: calc(var(--safe-t)) 20px 0; height: 64px; }
 .home-nav h1 { font-size: 22px; font-weight: 700; }
 .pill { font-size: 13px; font-weight: 500; background: var(--card); padding: 6px 10px; border-radius: 999px; }
+.pill.switch { display: inline-flex; align-items: center; gap: 2px; padding: 6px 8px 6px 12px; color: inherit; }
+.pill.switch svg { width: 14px; height: 14px; transform: rotate(90deg); }
 .slip-nav { padding-right: 20px; }
 
 .h1 { font-size: 24px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }

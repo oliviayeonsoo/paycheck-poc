@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220a';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220a';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220b';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220b';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -87,7 +87,7 @@ function home() {
   const next = state.registered ? 'preview' : 'register';
   return `
   <section class="screen">
-    <header class="nav home-nav"><h1>홈</h1><span class="pill">사장님</span></header>
+    <header class="nav home-nav"><h1>홈</h1><button class="pill switch" data-sheet="switch" aria-haspopup="dialog">사장님${icon.chev}</button></header>
     <main class="content">
       <div class="banner">이벤트 배너</div>
       <button class="card new feature" data-go="${next}">
@@ -683,6 +683,15 @@ function sheetHtml(kind, data) {
         <button class="card ${state.empLang[e.id] === l ? 'new' : 'gray'} choice" data-action="lang" data-lang="${l}">
           <b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small>
         </button>`).join('')}`;
+  }
+  // 홈 오른쪽 위 '사장님'을 누르면 사장님 화면과 직원 화면 중에서 고른다. 직원을 고르면 언어 고르기로 넘어간다
+  if (kind === 'switch') {
+    return `
+      <h3>화면 바꾸기</h3>
+      <div class="lang-list">
+        <button class="card new choice" data-close><b>사장님</b></button>
+        <button class="card gray choice" data-sheet="to-worker"><b>직원</b></button>
+      </div>`;
   }
   // 급여 기록(사장님 마지막 단계)에서 직원 화면으로 넘어가기 전 언어 고르기. 문구는 직원 첫 화면과 같다
   if (kind === 'to-worker') {
