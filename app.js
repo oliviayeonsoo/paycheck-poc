@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220r';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220r';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220s';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220s';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -87,7 +87,6 @@ const nav = (title, back) => `
     <span class="icon-btn" aria-hidden="true"></span>
   </header>`;
 
-const badgeNew = '<span class="badge-new">NEW</span>';
 const checkDot = '<span class="check-dot">' + icon.check + '</span>';
 const kv = (k, v, cls = '') => `<div class="kv ${cls}"><span>${esc(k)}</span><b>${v}</b></div>`;
 const toggle = (on, action, label) =>
@@ -109,7 +108,7 @@ function home() {
         <span class="promo-flags">${LANGS.filter(l => l !== 'ko').map(flag).join('')}</span>
       </button>
       <button class="card new feature${state.registered ? '' : ' cue'}" data-go="${next}">
-        ${badgeNew}
+        
         <span class="won-tile">₩</span>
         <span class="feature-text">
           <b>외국인 직원 급여</b>
@@ -147,7 +146,7 @@ function register() {
         <p class="more">+ ${esc(others)}도 함께 등록돼요</p>
       </div>
       <div class="card new">
-        ${badgeNew}
+        
         <b class="card-title">공제 템플릿</b>
         ${kv('숙식비', `월 ${won(a.lodgingConsent)}`)}
         ${kv('4대보험', '자동 계산')}
@@ -167,7 +166,7 @@ function preview() {
   const short = t - state.balance;
   const balanceCard = short > 0 ? `
       <div class="card new soft">
-        ${badgeNew}
+        
         <b class="card-title">잔액이 ${won(short)} 부족해요</b>
         <p class="desc">급여일 전에 사업자 운전자금으로 채울 수 있어요</p>
         <button class="btn white${state.seen && state.seen.loan ? '' : ' cue-btn'}" data-sheet="loan" data-seen="loan">한도 확인하기</button>
@@ -198,13 +197,13 @@ function confirm() {
   const minwageIssue = issues.some(i => i.type === 'minwage');
   const warn = issues.length ? issues.map(i => `
       <div class="card new soft">
-        ${badgeNew}
+        
         <b class="card-title">이체 전에 확인해 주세요</b>
         <p class="desc">${esc(i.text)}</p>
         <small>판정이 아닌 참고 알림이에요</small>
       </div>`).join('') : `
       <div class="card new ok-line">
-        ${badgeNew}${checkDot}<span><b>이체 전 점검을 통과했어요</b><small>최저임금과 숙식비 동의 금액을 확인했어요</small></span>
+        ${checkDot}<span><b>이체 전 점검을 통과했어요</b><small>최저임금과 숙식비 동의 금액을 확인했어요</small></span>
       </div>`;
   return `
   <section class="screen">
@@ -221,8 +220,11 @@ function confirm() {
       ${insuranceCard()}
     </main>
     <footer class="cta two">
-      <button class="btn secondary" data-sheet="edit">수정하기</button>
-      <button class="btn primary" data-action="send">${issues.length ? '그대로 보내기' : '보내기'}</button>
+      ${issues.length
+        ? `<button class="btn secondary" data-action="send">그대로 보내기</button>
+      <button class="btn primary" data-sheet="edit">수정하기</button>`
+        : `<button class="btn secondary" data-sheet="edit">수정하기</button>
+      <button class="btn primary" data-action="send">보내기</button>`}
     </footer>
   </section>`;
 }
@@ -232,7 +234,7 @@ function insuranceCard() {
   const modes = [['due', `${INSURANCE_DUE} 자동 납부`], ['now', '지금 함께 내기']];
   return `
       <div class="card new">
-        ${badgeNew}
+        
         <b class="card-title">이번 달 4대보험료도 챙길게요</b>
         <small>국민건강보험공단 통합 고지 기준</small>
         ${kv('직원 몫 (급여에서 공제)', won(p.worker), 'light')}
@@ -264,7 +266,6 @@ function done() {
       <b class="huge">${won(s.total)}</b>
       <p class="muted">${state.employees.length}명에게 보냈어요</p>
       <div class="card ${s.slip ? 'new' : 'gray'} left">
-        ${s.slip ? badgeNew : ''}
         <b class="card-title">${s.slip ? '지급 확인 명세서를 보냈어요' : '명세서는 보내지 않았어요'}</b>
         ${rows}
         <hr>
@@ -303,19 +304,19 @@ function records() {
     <main class="content">
       <h1 class="h1">${allDone ? `${PAYDAY.month}월 급여, 모두 확인됐어요` : `${PAYDAY.month}월 급여 기록`}</h1>
       <div class="card new">
-        ${badgeNew}
+        
         <b class="card-title">열람과 대조</b>
         ${state.employees.map(e => `<div class="kv light"><span>${esc(e.name)}</span>${status(e)}</div>`).join('')}
         ${state.sent && state.sent.ins ? `<hr>${kv('4대보험료', state.sent.ins.mode === 'now' ? `<span class="navy">${won(state.sent.ins.amount)} 납부 완료</span>` : `${INSURANCE_DUE} 자동 납부 예약`, 'light')}` : ''}
       </div>
       ${inquiries}
       <button class="card new row-between" data-go="slips" data-seen="slips">
-        ${badgeNew}
+        
         <span><b class="card-title">직원별 명세서 보관함</b><small>보낸 명세서와 열람 기록을 직원마다 모아 봐요</small></span>
         <b class="link-text">보기 ${more('slips')}</b>
       </button>
       <button class="card new row-between" data-sheet="benefit" data-seen="benefit">
-        ${badgeNew}
+        
         <span><b class="card-title">성실 지급 12개월째</b><small>사업자 대출 금리 우대 대상이에요</small></span>
         <b class="link-text">혜택 보기 ${more('benefit')}</b>
       </button>
@@ -347,7 +348,7 @@ function chat() {
           <small class="sender">${esc(bank().name)}</small>
           <div class="msg-row">
             <div class="bubble">
-              ${badgeNew}
+              
               <b class="bubble-head">${esc(L.chatTitle)}</b>
               <div class="bubble-body">
                 <small>${esc(I18N.ko.chatTitle)}</small>
@@ -388,7 +389,7 @@ function payslip() {
   const infoKey = state.infoKey;
   const explain = infoKey ? `
       <div class="card new soft">
-        ${badgeNew}
+        
         <b class="card-title">${esc(L[infoKey + 'Q'])}</b>
         <p class="desc">${esc(L[infoKey + 'A'])}</p>
         ${lang !== 'ko' ? `<small>${esc(K[infoKey + 'A'])}</small>` : ''}
@@ -402,7 +403,7 @@ function payslip() {
     </header>
     <main class="content">
       <div class="card new ok-line">
-        ${badgeNew}${checkDot}
+        ${checkDot}
         <span><b>${esc(K.match)}</b>${lang !== 'ko' ? `<em>${esc(L.match)}</em>` : ''}<small>${esc(L.confirmed(time))}</small></span>
       </div>
       <div class="card gray slip">
@@ -503,11 +504,11 @@ function slips() {
       <div class="card gray">
         <b class="card-title">${esc(e.name)}</b>
         <div class="chips"><span>${e.nation}</span><span>${LANG_LABEL[e.lang]} 명세서</span><span>${e.visa}</span></div>
-        ${kv('6개월 동안 보낸 명세서', `${sentCount}건`, 'light')}
+        ${kv('최근 6개월 보낸 명세서', `${sentCount}건`, 'light')}
         ${kv('직원이 열어 본 명세서', `${viewedCount}건`, 'light')}
       </div>
       <div class="card new archive">
-        ${badgeNew}
+        
         ${rows.map((r, i) => `
           <button class="arch-row ${r.current ? 'current' : ''}" data-sheet="slip-detail" data-idx="${i}">
             <span class="lbl"><b>${r.month}월</b><small>${r.sent ? `${r.month}월 ${PAYDAY.day}일 ${r.sent} ${LANG_LABEL[e.lang]}로 발송` : '아직 보내지 않았어요'}</small></span>
@@ -581,7 +582,7 @@ function remit() {
         <b class="big">${won(net)}</b>
       </div>
       <div class="card new">
-        ${badgeNew}
+        
         <label class="remit-field">${esc(X.amount)}
           <span class="remit-input"><input type="text" inputmode="numeric" value="${num(amount)}" data-remit aria-label="${esc(X.amount)}"><em>원</em></span>
         </label>
@@ -670,7 +671,7 @@ function sheetHtml(kind, data) {
       <p class="desc">12개월 동안 급여일에 맞춰 지급하고 명세서를 교부한 기록이 있어요.</p>
       <div class="card gray">
         ${kv('지급 기록', '12개월 연속')}
-        ${kv('명세서 교부', '36건 모두 확인')}
+        ${kv('명세서 교부', `${33 + (state.sent && state.sent.slip ? 3 : 0)}건`)}
         ${kv('사업자 대출 금리', '<span class="navy">0.2%p 우대</span>')}
       </div>
       <small class="fine">PoC 예시 혜택이에요.</small>
@@ -1089,18 +1090,34 @@ function renderProof() {
     <p>이 문서는 은행이 실제 이체로 확인한 급여 지급 기록을 모은 것이에요. 공모전 PoC 데모가 만든 예시 문서예요.</p>`;
 }
 
+function ownerSent() {
+  try {
+    const o = JSON.parse(localStorage.getItem('paycheck-owner-v1') || 'null');
+    return o && o.sent && Array.isArray(o.employees) ? o : null;
+  } catch (e) { return null; }
+}
+
 // 직원 화면은 급여가 이미 나간 9월 25일 상태에서 시작한다. ?lang=pt 처럼 언어를 붙이면 언어 고르기를 건너뛴다
 function openWorkerDemo() {
   const lang = new URLSearchParams(location.search).get('lang');
   state.registered = true;
   state.empView = 'a';
   state.infoKey = 'lodging';
-  const a = emp('a');
-  if (a.lodging > a.lodgingConsent) a.lodging = a.lodgingPrev;
-  if (!state.sent) {
-    const t = total(state.employees);
-    state.balance = Math.max(state.balance, t) - t;
-    state.sent = { total: t, time: '14:02', slip: true, ins: { mode: 'due', amount: premiums(state.employees).total } };
+  // 같은 휴대폰의 사장님 페이지에서 급여를 보냈으면, 그때 공제 금액과 보낸 시각을 그대로 이어받아 금액과 시각이 맞게 한다
+  const owner = ownerSent();
+  if (owner) {
+    state.employees = EMPLOYEES.map(e => ({ ...e, ...(owner.employees.find(o => o.id === e.id) || {}) }));
+    state.sent = { ...owner.sent, from: 'owner' };
+  } else {
+    // 사장님 기록이 없으면 사장님이 경고를 보고 숙식비를 지난달 금액으로 고쳐 14:02에 보낸 것으로 본다
+    if (state.sent && state.sent.from === 'owner') { state.employees = EMPLOYEES.map(e => ({ ...e })); state.sent = null; }
+    const a = emp('a');
+    if (a.lodging > a.lodgingConsent) a.lodging = a.lodgingPrev;
+    if (!state.sent) {
+      const t = total(state.employees);
+      state.balance = Math.max(state.balance, t) - t;
+      state.sent = { total: t, time: '14:02', slip: true, ins: { mode: 'due', amount: premiums(state.employees).total } };
+    }
   }
   if (lang && I18N[lang]) {
     state.empLang.a = lang;
