@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261109i';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261109i';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220a';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220a';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -301,6 +301,7 @@ function records() {
         <span><b class="card-title">성실 지급 12개월째</b><small>사업자 대출 금리 우대 대상이에요</small></span>
         <b class="link-text">혜택 보기 ›</b>
       </button>
+      ${state.sent && !WORKER ? '<button class="link" data-sheet="to-worker">직원 화면 보기 ›</button>' : ''}
     </main>
     <footer class="cta"><button class="btn primary" data-action="print">기록 PDF 내려받기</button></footer>
   </section>`;
@@ -683,6 +684,17 @@ function sheetHtml(kind, data) {
           <b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small>
         </button>`).join('')}`;
   }
+  // 급여 기록(사장님 마지막 단계)에서 직원 화면으로 넘어가기 전 언어 고르기. 문구는 직원 첫 화면과 같다
+  if (kind === 'to-worker') {
+    return `
+      <h3>명세서를 볼 언어를 골라 주세요</h3>
+      <div class="lang-list">
+        ${['vi', 'ne', 'pt', 'ko'].map(l => `
+          <button class="card gray choice" data-action="to-worker" data-lang="${l}" data-close>
+            <b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small>
+          </button>`).join('')}
+      </div>`;
+  }
   if (kind === 'demo') return `<h3>데모 메뉴</h3>${guideHtml(true)}`;
   return '';
 }
@@ -827,6 +839,13 @@ const actions = {
   'toggle-linked': () => { state.linked = !state.linked; },
   'toggle-slip': () => { state.sendSlip = !state.sendSlip; },
   'ins-pay': el => { state.insPay = el.dataset.mode; },
+  // 데모 페이지는 같은 앱의 직원 화면으로, 사장님 페이지는 직원 전용 페이지(worker/?lang=)로 연다
+  'to-worker': el => {
+    const lang = el.dataset.lang;
+    if (OWNER) { location.href = `../worker/?lang=${lang}`; return false; }
+    state.empLang[state.empView] = lang;
+    go('chat');
+  },
   register: () => { state.registered = true; toast('외국인 직원 3명을 등록했어요'); go('preview'); },
   loan: () => {
     const short = Math.max(0, outflow() - state.balance);

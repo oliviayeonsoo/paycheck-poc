@@ -30,7 +30,7 @@
 | 페이지 | 주소 | 쓰임 |
 |---|---|---|
 | 전체 데모 | `https://oliviayeonsoo.github.io/paycheck-poc/` | 발표용. 사장님과 직원 화면 전체, 데모 메뉴 |
-| 사장님 화면 | `https://oliviayeonsoo.github.io/paycheck-poc/owner/` | 사장님 인터뷰용. 홈부터 급여 기록과 직원별 명세서 보관함까지, 데모 메뉴와 직원 화면 바로가기 없음 |
+| 사장님 화면 | `https://oliviayeonsoo.github.io/paycheck-poc/owner/` | 사장님 인터뷰용. 홈부터 급여 기록과 직원별 명세서 보관함까지, 데모 메뉴 없음. 급여 기록의 "직원 화면 보기"에서 언어를 고르면 직원 화면(`worker/?lang=`)으로 넘어가요 |
 | 직원 화면 | `https://oliviayeonsoo.github.io/paycheck-poc/worker/` | 직원 인터뷰용. 언어 고르기, 카카오톡 알림, 모국어 명세서, 사장님 카톡방만. 급여가 나간 9월 25일 상태에서 시작하고, 메시지와 송금은 보내기 직전에서 멈춰요 |
 
 - 직원 화면을 특정 언어로 바로 열려면 `worker/?lang=pt`(포르투갈어), `?lang=vi`(베트남어), `?lang=ne`(네팔어)를 붙여요. 예전 주소(`/paycheck-poc/?lang=pt`)도 직원 화면으로 넘어가요.
