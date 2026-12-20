@@ -298,6 +298,8 @@ body[data-mode="owner"] #guide { display: none !important; }
 .lang-seg { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); row-gap: 2px; }
 .lang-seg button { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .lang-seg .flag { width: 18px; height: 18px; }
+.cur-seg button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cur-seg .flag { width: 18px; height: 18px; }
 
 .ins-seg { margin-top: 4px; background: var(--card); }
 .ins-seg button { font-size: 14px; padding: 10px 4px; }

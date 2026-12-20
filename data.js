@@ -433,12 +433,15 @@ export const REMIT = {
   start: 1500000,
   // 직원 언어별 받는 나라 통화. 한국어로 보는 직원은 데모 직원(베트남)의 통화로
   // 환율은 unit 단위 외화가 krw원이라는 뜻이다 (예: 100 JPY = 831.48원). 화면에도 이 단위로 보여 준다
-  // BRL은 받은 환율표에 없어 이전 예시 값(1 BRL = 250원)을 그대로 둔다
+  // 포르투갈어는 브라질(BRL)과 포르투갈(EUR) 두 나라로 보낼 수 있어 통화를 배열로 두고, 송금 화면에서 고른다
   currency: {
     vi: { code: 'VND', locale: 'vi-VN', unit: 100, krw: 5.17, digits: 0 },
     ko: { code: 'VND', locale: 'vi-VN', unit: 100, krw: 5.17, digits: 0 },
     ne: { code: 'NPR', locale: 'en-IN', unit: 1, krw: 9.09, digits: 0 },
-    pt: { code: 'BRL', locale: 'pt-BR', unit: 1, krw: 250, digits: 2 },
+    pt: [
+      { code: 'BRL', locale: 'pt-BR', unit: 1, krw: 237.55, digits: 2, flag: 'br' },
+      { code: 'EUR', locale: 'pt-PT', unit: 1, krw: 1434.04, digits: 2, flag: 'pt' },
+    ],
     ja: { code: 'JPY', locale: 'ja-JP', unit: 100, krw: 831.48, digits: 0 },
     zh: { code: 'CNY', locale: 'zh-CN', unit: 1, krw: 200.55, digits: 2 },
     en: { code: 'USD', locale: 'en-US', unit: 1, krw: 1345.54, digits: 2 },
@@ -525,6 +528,7 @@ export const EXTRA = {
     amount: 'Valor a enviar',
     recipient: 'Destinatário',
     recipientName: 'Mãe (conta em banco no Brasil)',
+    recipientNames: { BRL: 'Mãe (conta em banco no Brasil)', EUR: 'Mãe (conta em banco em Portugal)' },
     rate: 'Câmbio (exemplo)',
     fee: 'Tarifa',
     get: 'Sua família recebe',
