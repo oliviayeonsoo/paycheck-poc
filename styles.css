@@ -127,9 +127,16 @@ svg { display: block; }
 /* 같은 박자로 › 가 남색이 되어 오른쪽으로 살짝 밀렸다 돌아온다: 누르면 넘어간다는 신호 */
 .feature.cue .chev { color: var(--navy); animation: cue-nudge 1.8s ease-in-out infinite; }
 /* 처음에만: 카드 아래 테두리에 걸친 '클릭해서 시작 ›' 표시. › 는 같은 박자로 움직인다 */
-.start-tag { position: absolute; right: 10px; top: calc(100% + 10px); z-index: 2; background: var(--yellow); color: var(--ink); font-size: 13px; font-weight: 700; padding: 7px 10px 7px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); animation: cue-float 1.8s ease-in-out infinite; }
+.start-tag { position: absolute; right: 10px; top: calc(100% + 10px); z-index: 2; background: var(--yellow); color: var(--ink); font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); animation: cue-float 1.8s ease-in-out infinite; }
 /* 말풍선 꼬리: 위쪽 카드를 가리킨다 */
 .start-tag::before { content: ""; position: absolute; right: 22px; top: -6px; width: 12px; height: 12px; background: var(--yellow); transform: rotate(45deg); border-radius: 2px; }
+/* 한도 확인하기처럼 준비한 화면을 여는 버튼: 같은 박자로 노란 빛이 퍼진다. 한 번 열어 보면 멈춘다 */
+.cue-btn { animation: cue-btn-glow 1.8s ease-out infinite; }
+@keyframes cue-btn-glow {
+  0% { box-shadow: 0 0 0 0 rgba(255, 227, 0, 1); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 227, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 227, 0, 0); }
+}
 @keyframes cue-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes cue-glow {
   0% { box-shadow: 0 0 0 0 rgba(255, 227, 0, .75); }
@@ -347,5 +354,5 @@ body[data-mode="owner"] #guide { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
-  .feature.cue, .feature.cue .chev, .nudge, .start-tag { animation: none; }
+  .feature.cue, .feature.cue .chev, .nudge, .start-tag, .cue-btn { animation: none; }
 }

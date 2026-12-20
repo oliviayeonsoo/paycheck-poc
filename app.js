@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220n';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220n';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220q';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220q';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -117,7 +117,7 @@ function home() {
           <em>직원 ${state.employees.length}명, 다음 급여일 ${PAYDAY.month}월 ${PAYDAY.day}일</em>
         </span>
         <span class="chev">${icon.chev}</span>
-        ${state.registered ? '' : `<span class="start-tag">클릭해서 시작 <i class="nudge" aria-hidden="true">›</i></span>`}
+        ${state.registered ? '' : `<span class="start-tag">클릭해서 시작</span>`}
       </button>
       <h2 class="section-title">사장님 편의</h2>
       <div class="grid4">
@@ -170,7 +170,7 @@ function preview() {
         ${badgeNew}
         <b class="card-title">잔액이 ${won(short)} 부족해요</b>
         <p class="desc">급여일 전에 사업자 운전자금으로 채울 수 있어요</p>
-        <button class="btn white" data-sheet="loan">한도 확인하기</button>
+        <button class="btn white${state.seen && state.seen.loan ? '' : ' cue-btn'}" data-sheet="loan" data-seen="loan">한도 확인하기</button>
       </div>` : `
       <div class="card gray ok-line">
         ${checkDot}<span><b>잔액이 충분해요</b><small>${state.loanUsed ? `운전자금 ${won(LOAN_FILL)}을 채웠어요` : '급여일에 바로 보낼 수 있어요'}</small></span>
@@ -950,7 +950,13 @@ document.addEventListener('click', ev => {
     if (input) input.value = num(Number(el.dataset.val));
     return;
   }
-  if (el.dataset.seen) { state.seen = { ...state.seen, [el.dataset.seen]: true }; save(); }
+  if (el.dataset.seen) {
+    state.seen = { ...state.seen, [el.dataset.seen]: true };
+    save();
+    // 시트만 열고 화면은 다시 그리지 않으므로 움직임을 바로 멈춘다
+    el.classList.remove('cue-btn');
+    el.querySelectorAll('.nudge').forEach(n => n.classList.add('seen'));
+  }
   if (el.dataset.toast) { toast(el.dataset.toast); return; }
   if (el.dataset.sheet) { openSheet(el.dataset.sheet, { idx: Number(el.dataset.idx) }); return; }
   if (el.dataset.action) {
