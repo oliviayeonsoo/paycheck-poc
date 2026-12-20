@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220s';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220s';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220t';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220t';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -19,6 +19,7 @@ const $guide = document.getElementById('guide');
 function freshState() {
   return {
     bank: 'kbank',
+    bankPicked: false,
     registered: false,
     linked: true,
     balance: START_BALANCE,
@@ -957,6 +958,7 @@ const actions = {
   },
   lang: el => { state.empLang[state.empView] = el.dataset.lang; closeSheet(); },
   info: el => { state.infoKey = state.infoKey === el.dataset.key ? null : el.dataset.key; },
+  'pick-bank': el => { state.bank = el.dataset.bank; state.bankPicked = true; closeBankPick(); },
   bank: el => { state.bank = el.dataset.bank; toast(`${bank().name} 앱에 탑재된 모습으로 바꿨어요`); },
   emp: el => { state.empView = el.dataset.emp; state.infoKey = 'lodging'; },
   reset: () => { state = freshState(); closeSheet(); go('home'); toast('처음부터 다시 시작해요'); },
@@ -1105,6 +1107,7 @@ function openWorkerDemo() {
   state.infoKey = 'lodging';
   // 같은 휴대폰의 사장님 페이지에서 급여를 보냈으면, 그때 공제 금액과 보낸 시각을 그대로 이어받아 금액과 시각이 맞게 한다
   const owner = ownerSent();
+  if (owner && owner.bankPicked) { state.bank = owner.bank; state.bankPicked = true; }
   if (owner) {
     state.employees = EMPLOYEES.map(e => ({ ...e, ...(owner.employees.find(o => o.id === e.id) || {}) }));
     state.sent = { ...owner.sent, from: 'owner' };
@@ -1140,11 +1143,33 @@ if (params.has('reset')) {
   history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
 }
 
+// 처음 열면 화면을 어둡게 덮고 어느 은행 앱에 들어간 모습으로 볼지 고르게 한다. 고른 은행은 저장되고, ?reset 하면 다시 물어본다
+const bankLogo = b => b.logo
+  ? `<img class="bank-logo" src="${new URL(`./assets/banks/${b.logo}`, import.meta.url).href}" alt="">`
+  : `<span class="bank-logo ${b.id}" aria-hidden="true">${esc(b.short)}</span>`;
+function openBankPick() {
+  const box = document.createElement('div');
+  box.className = 'bank-pick';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'bank-pick-q');
+  box.innerHTML = `
+    <p id="bank-pick-q">둘 중 무슨 버전으로 할까요?</p>
+    <div class="bank-pick-row">
+      ${BANKS.map(b => `<button type="button" data-action="pick-bank" data-bank="${b.id}">${bankLogo(b)}<b>${esc(b.name)}</b></button>`).join('')}
+    </div>`;
+  document.getElementById('phone').appendChild(box);
+}
+function closeBankPick() {
+  document.querySelectorAll('.bank-pick').forEach(n => n.remove());
+}
+
 if (WORKER) {
   actions['pick-lang'] = el => { state.empLang.a = el.dataset.lang; go('chat'); };
   openWorkerDemo();
 }
 render();
+if (!state.bankPicked) openBankPick();
 let hinted = false;
 try { hinted = sessionStorage.getItem(`paycheck-hint-${MODE}`) === '1'; sessionStorage.setItem(`paycheck-hint-${MODE}`, '1'); } catch (e) { /* 무시 */ }
 if (!WORKER && !hinted && route() === 'home') {
