@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220q';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220q';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220r';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220r';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -836,15 +836,41 @@ function render() {
   }
   // 같은 화면을 다시 그릴 때(토글, 선택)는 스크롤 위치를 지키고, 화면이 바뀔 때만 맨 위로
   const keepScroll = r === lastRoute ? ($app.querySelector('.content')?.scrollTop || 0) : 0;
+  const prev = lastRoute;
+  const leaving = prev && prev !== r ? snapshot() : null;
   lastRoute = r;
   $app.innerHTML = ROUTES[r]();
   $app.querySelector('.content')?.scrollTo(0, keepScroll);
+  if (leaving) push(prev, r, leaving);
   document.body.dataset.route = r;
   if (MODE === 'demo') $guide.innerHTML = guideHtml();
   const draftBox = $app.querySelector('[data-draft]');
   if (draftBox) fitDraft(draftBox);
   const demoSheet = $sheet.classList.contains('open') && $sheet.dataset.kind === 'demo' && $sheet.querySelector('.sheet');
   if (demoSheet) demoSheet.innerHTML = `<span class="grip" aria-hidden="true"></span>${sheetHtml('demo')}`;
+}
+
+// 화면이 바뀔 때 옆으로 밀어 넣어요. 앞 단계로 가면 새 화면이 오른쪽에서 들어오고 예전 화면은 왼쪽으로 조금 밀려나요. 뒤로 가면 반대 방향
+const ORDER = Object.keys(ROUTES);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const EASE = { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' };
+function snapshot() {
+  const cur = $app.querySelector('.screen:not(.leaving)');
+  if (calm.matches || !cur || !cur.animate) return null;
+  const copy = cur.cloneNode(true);
+  copy.classList.add('leaving');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  return { copy, top: cur.querySelector('.content')?.scrollTop || 0 };
+}
+function push(from, to, { copy, top }) {
+  const el = $app.firstElementChild;
+  if (!el) return;
+  const dir = ORDER.indexOf(to) > ORDER.indexOf(from) ? 1 : -1;
+  $app.appendChild(copy);
+  copy.querySelector('.content')?.scrollTo(0, top);
+  el.animate([{ transform: `translateX(${100 * dir}%)` }, { transform: 'translateX(0)' }], EASE);
+  copy.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-30 * dir}%)`, opacity: .6 }], EASE).onfinish = () => copy.remove();
 }
 
 function go(r) {

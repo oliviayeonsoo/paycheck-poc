@@ -32,7 +32,9 @@ svg { display: block; }
 
 #stage { height: 100%; }
 #phone { position: relative; height: 100%; overflow: hidden; background: var(--white); }
-#app { height: 100%; }
+#app { height: 100%; position: relative; }
+#app > .screen { position: relative; z-index: 1; }
+#app > .screen.leaving { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .statusbar { display: none; }
 #guide { display: none; }
 #print-root { display: none; }
