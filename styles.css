@@ -186,7 +186,7 @@ svg { display: block; }
 .check-line { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .check-line.small { font-size: 14px; }
 .ok-line { flex-direction: row; align-items: flex-start; gap: 12px; }
-.ok-line > span { display: flex; flex-direction: column; gap: 4px; }
+.ok-line > span:not(.check-dot) { display: flex; flex-direction: column; gap: 4px; }
 .ok-line em { font-style: normal; color: var(--navy); font-size: 14px; font-weight: 500; }
 
 .center-top { align-items: center; text-align: center; padding-top: 48px; }
