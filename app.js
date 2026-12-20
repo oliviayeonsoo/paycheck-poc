@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220j';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220j';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220k';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220k';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -32,6 +32,7 @@ function freshState() {
     empView: 'a',
     empLang: { a: 'vi', b: 'vi', c: 'ne' },
     infoKey: 'lodging',
+    seen: {},
   };
 }
 
@@ -75,6 +76,9 @@ const langChoice = (l, attrs, on = false) => `
   <button class="card ${on ? 'new' : 'gray'} choice lang-choice" ${attrs}>
     ${flag(l)}<span><b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small></span>
   </button>`;
+
+// 추가로 준비한 화면으로 가는 링크의 › : 한 번 열어 보기 전까지 살짝 움직여 눌러 보게 한다
+const more = key => `<i class="nudge${state.seen && state.seen[key] ? ' seen' : ''}" aria-hidden="true">›</i>`;
 
 const nav = (title, back) => `
   <header class="nav">
@@ -266,7 +270,7 @@ function done() {
         <div class="check-line small">${checkDot}<span>은행이 ${PAYDAY.month}월 ${PAYDAY.day}일 ${s.time} 지급을 확인했어요</span></div>
         ${insuranceLine(s)}
       </div>
-      ${s.slip && !OWNER ? '<button class="link" data-go="chat">직원 휴대폰에서 보기</button>' : ''}
+      ${s.slip && !OWNER ? `<button class="link" data-go="chat" data-seen="phone">직원 휴대폰에서 보기 ${more('phone')}</button>` : ''}
     </main>
     <footer class="cta"><button class="btn primary" data-go="records">확인</button></footer>
   </section>`;
@@ -305,17 +309,17 @@ function records() {
         ${state.sent && state.sent.ins ? `<hr>${kv('4대보험료', state.sent.ins.mode === 'now' ? `<span class="navy">${won(state.sent.ins.amount)} 납부 완료</span>` : `${INSURANCE_DUE} 자동 납부 예약`, 'light')}` : ''}
       </div>
       ${inquiries}
-      <button class="card new row-between" data-go="slips">
+      <button class="card new row-between" data-go="slips" data-seen="slips">
         ${badgeNew}
         <span><b class="card-title">직원별 명세서 보관함</b><small>보낸 명세서와 열람 기록을 직원마다 모아 봐요</small></span>
-        <b class="link-text">보기 ›</b>
+        <b class="link-text">보기 ${more('slips')}</b>
       </button>
-      <button class="card new row-between" data-sheet="benefit">
+      <button class="card new row-between" data-sheet="benefit" data-seen="benefit">
         ${badgeNew}
         <span><b class="card-title">성실 지급 12개월째</b><small>사업자 대출 금리 우대 대상이에요</small></span>
-        <b class="link-text">혜택 보기 ›</b>
+        <b class="link-text">혜택 보기 ${more('benefit')}</b>
       </button>
-      ${state.sent && !WORKER ? '<button class="link" data-sheet="to-worker">직원 화면 보기 ›</button>' : ''}
+      ${state.sent && !WORKER ? `<button class="link" data-sheet="to-worker" data-seen="toWorker">직원 화면 보기 ${more('toWorker')}</button>` : ''}
     </main>
     <footer class="cta"><button class="btn primary" data-action="print">기록 PDF 내려받기</button></footer>
   </section>`;
@@ -946,6 +950,7 @@ document.addEventListener('click', ev => {
     if (input) input.value = num(Number(el.dataset.val));
     return;
   }
+  if (el.dataset.seen) { state.seen = { ...state.seen, [el.dataset.seen]: true }; save(); }
   if (el.dataset.toast) { toast(el.dataset.toast); return; }
   if (el.dataset.sheet) { openSheet(el.dataset.sheet, { idx: Number(el.dataset.idx) }); return; }
   if (el.dataset.action) {
