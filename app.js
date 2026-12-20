@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220b';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220b';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220d';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220d';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -67,6 +67,14 @@ const icon = {
   globe: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   warn: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0B1F4F"/><path d="M10 5.5v5.5M10 14v.2" stroke="#FFE300" stroke-width="2" stroke-linecap="round"/></svg>',
 };
+
+// 언어 왼쪽에 붙는 둥근 국기. app.js 위치 기준이라 owner/, worker/ 페이지에서도 같은 파일을 쓴다
+const flag = l => `<img class="flag" src="${new URL(`./assets/flags/${LANG_FLAG[l]}.svg`, import.meta.url).href}" alt="" aria-hidden="true">`;
+// 언어 고르기 목록의 한 줄: 국기, 그 언어 이름, 한국어 이름
+const langChoice = (l, attrs, on = false) => `
+  <button class="card ${on ? 'new' : 'gray'} choice lang-choice" ${attrs}>
+    ${flag(l)}<span><b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small></span>
+  </button>`;
 
 const nav = (title, back) => `
   <header class="nav">
@@ -380,7 +388,7 @@ function payslip() {
     <header class="nav slip-nav">
       <button class="icon-btn" data-go="chat" aria-label="뒤로">${icon.back}</button>
       <span class="nav-title left">${esc(L.slipTitle)}</span>
-      <button class="pill" data-sheet="lang">${LANG_NATIVE[lang]}</button>
+      <button class="pill lang-pill" data-sheet="lang">${flag(lang)}${LANG_NATIVE[lang]}</button>
     </header>
     <main class="content">
       <div class="card new ok-line">
@@ -548,7 +556,7 @@ function remit() {
   const c = REMIT.currency[lang];
   const net = slip(e).net;
   const amount = Math.min(state.remitAmount || REMIT.start, net);
-  const rate = new Intl.NumberFormat(c.locale, { maximumFractionDigits: 4 }).format(c.rate);
+  const rate = new Intl.NumberFormat(c.locale, { maximumFractionDigits: 5 }).format(c.rate);
   return `
   <section class="screen">
     ${nav(X.remit, 'payslip')}
@@ -676,13 +684,12 @@ function sheetHtml(kind, data) {
   }
   if (kind === 'lang') {
     const e = emp(state.empView);
-    const langs = [...new Set([e.lang, 'ko', 'vi', 'ne', 'pt'])];
+    const langs = [...new Set([e.lang, 'ko', ...LANGS])];
     return `
       <h3>명세서 언어</h3>
-      ${langs.map(l => `
-        <button class="card ${state.empLang[e.id] === l ? 'new' : 'gray'} choice" data-action="lang" data-lang="${l}">
-          <b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small>
-        </button>`).join('')}`;
+      <div class="lang-list">
+        ${langs.map(l => langChoice(l, `data-action="lang" data-lang="${l}"`, state.empLang[e.id] === l)).join('')}
+      </div>`;
   }
   // 홈 오른쪽 위 '사장님'을 누르면 사장님 화면과 직원 화면 중에서 고른다. 직원을 고르면 언어 고르기로 넘어간다
   if (kind === 'switch') {
@@ -698,10 +705,7 @@ function sheetHtml(kind, data) {
     return `
       <h3>명세서를 볼 언어를 골라 주세요</h3>
       <div class="lang-list">
-        ${['vi', 'ne', 'pt', 'ko'].map(l => `
-          <button class="card gray choice" data-action="to-worker" data-lang="${l}" data-close>
-            <b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small>
-          </button>`).join('')}
+        ${LANGS.map(l => langChoice(l, `data-action="to-worker" data-lang="${l}" data-close`)).join('')}
       </div>`;
   }
   if (kind === 'demo') return `<h3>데모 메뉴</h3>${guideHtml(true)}`;
@@ -770,7 +774,7 @@ function guideHtml(inSheet = false) {
     </div>
     <div class="opt">
       <span>직원 화면 언어</span>
-      <div class="seg">${['vi', 'ne', 'pt', 'ko'].map(l => `<button class="${state.empLang[state.empView] === l ? 'on' : ''}" data-action="lang" data-lang="${l}">${LANG_NATIVE[l]}</button>`).join('')}</div>
+      <div class="seg lang-seg">${LANGS.map(l => `<button class="${state.empLang[state.empView] === l ? 'on' : ''}" data-action="lang" data-lang="${l}">${flag(l)}${LANG_NATIVE[l]}</button>`).join('')}</div>
     </div>
     <button class="btn secondary reset" data-action="reset">처음부터 다시</button>
     <p class="fine">실제 금융 서비스가 아니에요. 이름, 금액, 은행 화면은 모두 예시이고 번역은 원어민 검수 전이에요.</p>`;
@@ -787,10 +791,7 @@ function start() {
       <h1 class="h1">Choose your language</h1>
       <p class="muted">명세서를 볼 언어를 골라 주세요</p>
       <div class="lang-list">
-        ${['vi', 'ne', 'pt', 'ko'].map(l => `
-          <button class="card gray choice" data-action="pick-lang" data-lang="${l}">
-            <b>${LANG_NATIVE[l]}</b><small>${LANG_LABEL[l]}</small>
-          </button>`).join('')}
+        ${LANGS.map(l => langChoice(l, `data-action="pick-lang" data-lang="${l}"`)).join('')}
       </div>
       <p class="fine">Demo for a contest, not a real bank service. 공모전용 예시 화면이에요.</p>
     </main>
