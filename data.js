@@ -432,15 +432,17 @@ export const REMIT = {
   quick: [500000, 1000000, 1500000],
   start: 1500000,
   // 직원 언어별 받는 나라 통화. 한국어로 보는 직원은 데모 직원(베트남)의 통화로
+  // 환율은 unit 단위 외화가 krw원이라는 뜻이다 (예: 100 JPY = 831.48원). 화면에도 이 단위로 보여 준다
+  // BRL은 받은 환율표에 없어 이전 예시 값(1 BRL = 250원)을 그대로 둔다
   currency: {
-    vi: { code: 'VND', locale: 'vi-VN', rate: 18.6, digits: 0 },
-    ko: { code: 'VND', locale: 'vi-VN', rate: 18.6, digits: 0 },
-    ne: { code: 'NPR', locale: 'en-IN', rate: 0.097, digits: 0 },
-    pt: { code: 'BRL', locale: 'pt-BR', rate: 0.0040, digits: 2 },
-    ja: { code: 'JPY', locale: 'ja-JP', rate: 0.107, digits: 0 },
-    zh: { code: 'CNY', locale: 'zh-CN', rate: 0.0051, digits: 2 },
-    en: { code: 'USD', locale: 'en-US', rate: 0.00071, digits: 2 },
-    es: { code: 'EUR', locale: 'es-ES', rate: 0.00066, digits: 2 },
+    vi: { code: 'VND', locale: 'vi-VN', unit: 100, krw: 5.17, digits: 0 },
+    ko: { code: 'VND', locale: 'vi-VN', unit: 100, krw: 5.17, digits: 0 },
+    ne: { code: 'NPR', locale: 'en-IN', unit: 1, krw: 9.09, digits: 0 },
+    pt: { code: 'BRL', locale: 'pt-BR', unit: 1, krw: 250, digits: 2 },
+    ja: { code: 'JPY', locale: 'ja-JP', unit: 100, krw: 831.48, digits: 0 },
+    zh: { code: 'CNY', locale: 'zh-CN', unit: 1, krw: 200.55, digits: 2 },
+    en: { code: 'USD', locale: 'en-US', unit: 1, krw: 1345.54, digits: 2 },
+    es: { code: 'EUR', locale: 'es-ES', unit: 1, krw: 1434.04, digits: 2 },
   },
 };
 

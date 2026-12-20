@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220d';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220d';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220e';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220e';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -545,7 +545,7 @@ function archive() {
 // 해외송금: 방금 들어온 급여에서 본국 가족에게. 보내기 직전에서 멈춘다
 function remitReceive(amount, lang) {
   const c = REMIT.currency[lang];
-  const v = Math.max(0, amount - REMIT.fee) * c.rate;
+  const v = Math.max(0, amount - REMIT.fee) * c.unit / c.krw;
   return new Intl.NumberFormat(c.locale, { style: 'currency', currency: c.code, minimumFractionDigits: c.digits, maximumFractionDigits: c.digits }).format(v);
 }
 
@@ -556,7 +556,7 @@ function remit() {
   const c = REMIT.currency[lang];
   const net = slip(e).net;
   const amount = Math.min(state.remitAmount || REMIT.start, net);
-  const rate = new Intl.NumberFormat(c.locale, { maximumFractionDigits: 5 }).format(c.rate);
+  const rate = `${num(c.unit)} ${c.code} = ${c.krw.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원`;
   return `
   <section class="screen">
     ${nav(X.remit, 'payslip')}
@@ -573,7 +573,7 @@ function remit() {
         <div class="chips pick">${REMIT.quick.map(q => `<button data-action="remit-quick" data-val="${q}">${num(q)}</button>`).join('')}</div>
         <hr>
         ${kv(X.recipient, esc(X.recipientName), 'light')}
-        ${kv(X.rate, `1원 = ${rate} ${c.code}`, 'light')}
+        ${kv(X.rate, rate, 'light')}
         ${kv(X.fee, won(REMIT.fee), 'light')}
         <div class="kv remit-get"><span>${esc(X.get)}</span><b id="remit-get">${remitReceive(amount, lang)}</b></div>
       </div>
