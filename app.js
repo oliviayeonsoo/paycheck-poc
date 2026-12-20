@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261221c';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261221c';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261221d';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261221d';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -958,7 +958,7 @@ const actions = {
   },
   lang: el => { state.empLang[state.empView] = el.dataset.lang; closeSheet(); },
   info: el => { state.infoKey = state.infoKey === el.dataset.key ? null : el.dataset.key; },
-  'pick-bank': el => { state.bank = el.dataset.bank; state.bankPicked = true; closeBankPick(); },
+  'pick-bank': el => { state.bank = el.dataset.bank; state.bankPicked = true; closeBankPick(el); },
   bank: el => { state.bank = el.dataset.bank; toast(`${bank().name} 앱에 탑재된 모습으로 바꿨어요`); },
   emp: el => { state.empView = el.dataset.emp; state.infoKey = 'lodging'; },
   reset: () => { state = freshState(); closeSheet(); go('home'); toast('처음부터 다시 시작해요'); },
@@ -1162,8 +1162,22 @@ function openBankPick() {
     </div>`;
   document.getElementById('phone').appendChild(box);
 }
-function closeBankPick() {
-  document.querySelectorAll('.bank-pick').forEach(n => n.remove());
+// 누르면 고른 아이콘에서 외곽선이 한 번 퍼지고, 이어서 어두운 덮개와 흐림이 서서히 걷힌다
+function closeBankPick(btn) {
+  const box = document.querySelector('.bank-pick');
+  if (!box) return;
+  const logo = btn && btn.querySelector('.bank-logo');
+  if (calm.matches || !logo || !box.animate) { box.remove(); return; }
+  box.style.pointerEvents = 'none';
+  const r = logo.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'bank-ripple';
+  Object.assign(ripple.style, { left: `${r.left - b.left}px`, top: `${r.top - b.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  box.appendChild(ripple);
+  logo.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1)' }], { duration: 220 });
+  ripple.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+  box.animate([{ opacity: 1, backdropFilter: 'blur(6px)' }, { opacity: 0, backdropFilter: 'blur(0px)' }], { duration: 320, delay: 250, easing: 'ease-out', fill: 'forwards' })
+    .onfinish = () => box.remove();
 }
 
 if (WORKER) {

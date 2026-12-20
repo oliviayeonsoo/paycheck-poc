@@ -363,6 +363,7 @@ body[data-mode="owner"] #guide { display: none !important; }
 .bank-pick-row button:active .bank-logo { transform: scale(.95); }
 .bank-logo.kbank { background: var(--navy); color: #fff; }
 .bank-logo.kakaobank { background: var(--yellow); color: var(--ink); }
+.bank-ripple { position: absolute; pointer-events: none; box-sizing: border-box; border: 3px solid rgba(229, 232, 235, .9); border-radius: 36px; }
 #phone:has(.bank-pick) .start-tag { visibility: hidden; }
 @keyframes bank-pick-in { from { opacity: 0; } to { opacity: 1; } }
 
