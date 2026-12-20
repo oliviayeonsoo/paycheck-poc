@@ -124,11 +124,14 @@ svg { display: block; }
 .chev { color: var(--gray-light); }
 /* 처음 들어왔을 때 시작 카드로 눈이 가게: 노란 빛이 테두리에서 퍼진다 (직원 등록 전까지만) */
 .feature.cue { animation: cue-glow 1.8s ease-out infinite; }
+/* 같은 박자로 › 가 남색이 되어 오른쪽으로 살짝 밀렸다 돌아온다: 누르면 넘어간다는 신호 */
+.feature.cue .chev { color: var(--navy); animation: cue-nudge 1.8s ease-in-out infinite; }
 @keyframes cue-glow {
   0% { box-shadow: 0 0 0 0 rgba(255, 227, 0, .75); }
   70% { box-shadow: 0 0 0 12px rgba(255, 227, 0, 0); }
   100% { box-shadow: 0 0 0 0 rgba(255, 227, 0, 0); }
 }
+@keyframes cue-nudge { 0%, 40%, 100% { transform: translateX(0); } 20% { transform: translateX(5px); } }
 
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .tile { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; color: #4e5968; }
@@ -336,5 +339,5 @@ body[data-mode="owner"] #guide { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
-  .feature.cue { animation: none; }
+  .feature.cue, .feature.cue .chev { animation: none; }
 }
