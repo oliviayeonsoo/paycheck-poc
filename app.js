@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220m';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220m';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220n';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220n';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -1100,6 +1100,5 @@ let hinted = false;
 try { hinted = sessionStorage.getItem(`paycheck-hint-${MODE}`) === '1'; sessionStorage.setItem(`paycheck-hint-${MODE}`, '1'); } catch (e) { /* 무시 */ }
 if (!WORKER && !hinted && route() === 'home') {
   const mobile = !matchMedia('(min-width: 760px)').matches;
-  setTimeout(() => toast("'외국인 직원 급여' 카드를 눌러 시작해요"), 500);
   if (mobile && MODE === 'demo') setTimeout(() => toast('왼쪽 가장자리 손잡이를 누르면 장면을 바로 열 수 있어요'), 3000);
 }
