@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220k';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220k';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261220l';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261220l';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -270,7 +270,6 @@ function done() {
         <div class="check-line small">${checkDot}<span>은행이 ${PAYDAY.month}월 ${PAYDAY.day}일 ${s.time} 지급을 확인했어요</span></div>
         ${insuranceLine(s)}
       </div>
-      ${s.slip && !OWNER ? `<button class="link" data-go="chat" data-seen="phone">직원 휴대폰에서 보기 ${more('phone')}</button>` : ''}
     </main>
     <footer class="cta"><button class="btn primary" data-go="records">확인</button></footer>
   </section>`;
