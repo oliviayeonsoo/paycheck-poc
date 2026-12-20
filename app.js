@@ -1,5 +1,5 @@
-import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261221d';
-import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261221d';
+import { PAYDAY, START_BALANCE, LOAN_FILL, INSURANCE_DUE, BANKS, EMPLOYEES, LANG_LABEL, LANG_NATIVE, LANGS, LANG_FLAG, I18N, COMPOSE, ARCHIVE, OWNER_ARCHIVE, REMIT, EXTRA, REPLIES } from './data.js?v=20261221e';
+import { won, num, slip, total, premiums, checks, allChecks } from './engine.js?v=20261221e';
 
 // 같은 앱을 세 가지로 연다. body의 data-mode로 고른다
 //   demo   (index.html):        사장님과 직원 화면 전체 + 데모 메뉴. 발표용
@@ -79,6 +79,8 @@ const langChoice = (l, attrs, on = false) => `
   </button>`;
 
 // 추가로 준비한 화면으로 가는 링크의 › : 한 번 열어 보기 전까지 살짝 움직여 눌러 보게 한다
+// 같은 링크가 걸린 카드 전체: 한 번 열어 보기 전까지 테두리에서 노란 빛이 퍼진다
+const cueCard = key => (state.seen && state.seen[key] ? '' : ' cue-card');
 const more = key => `<i class="nudge${state.seen && state.seen[key] ? ' seen' : ''}" aria-hidden="true">›</i>`;
 
 const nav = (title, back) => `
@@ -311,12 +313,12 @@ function records() {
         ${state.sent && state.sent.ins ? `<hr>${kv('4대보험료', state.sent.ins.mode === 'now' ? `<span class="navy">${won(state.sent.ins.amount)} 납부 완료</span>` : `${INSURANCE_DUE} 자동 납부 예약`, 'light')}` : ''}
       </div>
       ${inquiries}
-      <button class="card new row-between" data-go="slips" data-seen="slips">
+      <button class="card new row-between${cueCard('slips')}" data-go="slips" data-seen="slips">
         
         <span><b class="card-title">직원별 명세서 보관함</b><small>보낸 명세서와 열람 기록을 직원마다 모아 봐요</small></span>
         <b class="link-text">보기 ${more('slips')}</b>
       </button>
-      <button class="card new row-between" data-sheet="benefit" data-seen="benefit">
+      <button class="card new row-between${cueCard('benefit')}" data-sheet="benefit" data-seen="benefit">
         
         <span><b class="card-title">성실 지급 12개월째</b><small>사업자 대출 금리 우대 대상이에요</small></span>
         <b class="link-text">혜택 보기 ${more('benefit')}</b>
@@ -983,7 +985,7 @@ document.addEventListener('click', ev => {
     state.seen = { ...state.seen, [el.dataset.seen]: true };
     save();
     // 시트만 열고 화면은 다시 그리지 않으므로 움직임을 바로 멈춘다
-    el.classList.remove('cue-btn');
+    el.classList.remove('cue-btn', 'cue-card');
     el.querySelectorAll('.nudge').forEach(n => n.classList.add('seen'));
   }
   if (el.dataset.toast) { toast(el.dataset.toast); return; }

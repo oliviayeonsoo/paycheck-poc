@@ -133,6 +133,8 @@ svg { display: block; }
 .start-tag::before { content: ""; position: absolute; right: 22px; top: -6px; width: 12px; height: 12px; background: var(--yellow); transform: rotate(45deg); border-radius: 2px; }
 /* 한도 확인하기처럼 준비한 화면을 여는 버튼: 같은 박자로 노란 빛이 퍼진다. 한 번 열어 보면 멈춘다 */
 .cue-btn { animation: cue-btn-glow 1.8s ease-out infinite; }
+/* 급여 기록의 보관함, 성실 지급 카드: 처음 카드와 같은 노란 빛. 한 번 열어 보면 멈춘다 */
+.cue-card { animation: cue-glow 1.8s ease-out infinite; }
 @keyframes cue-btn-glow {
   0% { box-shadow: 0 0 0 0 rgba(255, 227, 0, 1); }
   70% { box-shadow: 0 0 0 10px rgba(255, 227, 0, 0); }
@@ -190,6 +192,11 @@ svg { display: block; }
 .center-top { align-items: center; text-align: center; padding-top: 48px; }
 .big-check { width: 72px; height: 72px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; }
 .big-check svg { width: 42px; height: 42px; }
+/* 이체 완료: 동그라미가 커지며 나타난 뒤 체크가 그려진다 */
+.big-check { animation: check-pop .35s .1s cubic-bezier(.2, .8, .2, 1.2) both; }
+.big-check path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: check-draw .4s .4s ease-out forwards; }
+@keyframes check-pop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
 
 .quote { font-size: 17px; }
 .reply { background: var(--white); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
@@ -369,5 +376,9 @@ body[data-mode="owner"] #guide { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
-  .feature.cue, .feature.cue .chev, .nudge, .start-tag, .cue-btn, .bank-pick { animation: none; }
+  .feature.cue, .feature.cue .chev, .nudge, .start-tag, .cue-btn, .cue-card, .bank-pick, .big-check, .big-check path { animation: none; }
+  /* 움직임을 끈 휴대폰에서도 눌러 볼 곳은 노란 빛으로 멈춰 보이게 */
+  .feature.cue, .cue-card { box-shadow: 0 0 0 6px rgba(255, 227, 0, .5); }
+  .cue-btn { box-shadow: 0 0 0 4px rgba(255, 227, 0, .8); }
+  .big-check path { stroke-dashoffset: 0; }
 }
